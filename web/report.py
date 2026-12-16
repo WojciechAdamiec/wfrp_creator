@@ -1,11 +1,11 @@
 from html import escape
 
-from web.components import plain, race_card, summary_sign_card, summary_stats_card, talent_card
+from web.components import race_card, summary_sign_card, summary_stats_card, talent_card, talent_label
 from wfrp.randomness import SEED_ALGORITHM
-from wfrp.stats import STARTING_EXP
 
 
 def make_report(character):
+    preset = character["preset"]
     pairs = "".join(
         f'<h3>Talent {index} — choose one option</h3>'
         f'<div class="talent-pair">{talent_card(first)}{talent_card(second)}</div>'
@@ -13,11 +13,15 @@ def make_report(character):
     ) or "<p>No random talents requested.</p>"
     discarded = "".join(
         f"<li>Talent {entry['pair']}, option {entry['option']}: "
-        f"{escape(plain(entry['discarded'].full_name))} → "
-        f"{escape(plain(entry['replacement'].full_name))}</li>"
+        f"{escape(talent_label(entry['discarded']))} → "
+        f"{escape(talent_label(entry['replacement']))}</li>"
         for entry in character["reroll_history"]
     )
     discarded = f"<ul>{discarded}</ul>" if discarded else "<p>None</p>"
+    sign = (
+        f'<h2>Star Sign</h2>{summary_sign_card(character["sign"])}'
+        if character["sign"] is not None else ""
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,12 +38,12 @@ main {{ max-width: 1920px; margin: auto; }}
 </head>
 <body><main>
 <h1>Character Summary</h1>
-<p>Seed: {escape(character["seed"])}<br>Algorithm: {SEED_ALGORITHM}</p>
+<p>Preset: {escape(preset.name)}<br>Preset SHA-256: {preset.fingerprint}<br>
+Seed: {escape(character["seed"])}<br>Algorithm: {SEED_ALGORITHM}</p>
 <div class="overview">
 <section><h2>Race</h2>{race_card(character["race"], False)}</section>
 <section><h2>Stats</h2>{summary_stats_card(character)}</section>
-<section><h2>Star Sign</h2>{summary_sign_card(character["sign"])}
-<h2>Starting Experience</h2><p>{STARTING_EXP} XP</p></section>
+<section>{sign}<h2>Starting Experience</h2><p>{preset.starting_exp} XP</p></section>
 </div>
 <section><h2>Random Talents</h2>{pairs}</section>
 <section><h2>Discarded Talents</h2>{discarded}</section>

@@ -1,40 +1,43 @@
+from dataclasses import dataclass
 from random import Random, randint
 
 
-NUMBER_OF_STATS = 10
-NUMBER_OF_STATS_SET = 3
-MIN_VALUE_OF_STATS_SET = 105
-MIN_VALUE_OF_STATS_SET_WITHOUT_HIGH_ROLLS = 108
-MAX_VALUE_OF_STATS_SET = 130
-ADDITIONAL_COST_FOR_STATS = {
-    20: 22,
-    19: 20,
-}
-GUARANTEED_HIGH_ROLLS = [18, 19, 20]
-POINT_BUY = 105
-SHOW_STAT_VALUES = True
-STARTING_EXP = 300
+@dataclass(frozen=True)
+class StatsRules:
+    number_of_stats: int
+    number_of_stats_set: int
+    min_value_of_stats_set: int
+    min_value_of_stats_set_without_high_rolls: int
+    max_value_of_stats_set: int
+    additional_cost_for_stats: dict[int, int]
+    guaranteed_high_rolls: tuple[int, ...]
+    show_stat_values: bool
 
 
-def compute_value_of_stats(stats):
-    return sum(
-        stat if stat not in ADDITIONAL_COST_FOR_STATS else ADDITIONAL_COST_FOR_STATS[stat]
-        for stat in stats
-    )
+def compute_value_of_stats(stats, rules: StatsRules):
+    return sum(rules.additional_cost_for_stats.get(stat, stat) for stat in stats)
 
 
-def is_stat_set_valid(result):
-    has_high_rolls = any(stat in GUARANTEED_HIGH_ROLLS for stat in result)
-    if not has_high_rolls:
+def is_stat_set_valid(result, rules: StatsRules):
+    has_high_rolls = any(stat in rules.guaranteed_high_rolls for stat in result)
+    if rules.guaranteed_high_rolls and not has_high_rolls:
         return False
-    if sum(result) == compute_value_of_stats(result):
-        return MIN_VALUE_OF_STATS_SET_WITHOUT_HIGH_ROLLS <= compute_value_of_stats(result) <= MAX_VALUE_OF_STATS_SET
-    return MIN_VALUE_OF_STATS_SET <= compute_value_of_stats(result) <= MAX_VALUE_OF_STATS_SET
+    value = compute_value_of_stats(result, rules)
+    minimum = (
+        rules.min_value_of_stats_set_without_high_rolls
+        if sum(result) == value
+        else rules.min_value_of_stats_set
+    )
+    return minimum <= value <= rules.max_value_of_stats_set
 
 
-def get_set_of_stats(rng: Random | None = None):
+def get_set_of_stats(rules: StatsRules, rng: Random | None = None):
     roll = rng.randint if rng is not None else randint
-    result = []
-    while not is_stat_set_valid(result):
-        result = [roll(1, 10) + roll(1, 10) for _ in range(NUMBER_OF_STATS)]
-    return result
+    for _ in range(100_000):
+        result = [roll(1, 10) + roll(1, 10) for _ in range(rules.number_of_stats)]
+        if is_stat_set_valid(result, rules):
+            return result
+    raise RuntimeError(
+        "Could not generate a valid stat set after 100,000 attempts. "
+        "Check the preset's stat rules."
+    )

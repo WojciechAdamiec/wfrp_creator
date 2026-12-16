@@ -4,11 +4,11 @@ from html import escape
 from rich.console import Console
 from rich.text import Text
 
-from wfrp.stats import POINT_BUY, compute_value_of_stats
+from wfrp.stats import compute_value_of_stats
 
 
-def plain(text):
-    return Text.from_markup(text).plain
+def talent_label(talent):
+    return f"{talent.name} ({talent.description})" if talent.description else talent.name
 
 
 def rich_html(text):
@@ -36,21 +36,12 @@ def race_card(race, selected):
         "#67e8f9", "#e879f9", "#86efac", "#fb7185", "#fde047",
         "#93c5fd", "#c4b5fd", "#fbbf24", "#38bdf8", "#d6cb7e",
     )
-    primary_stats = (
-        ("WS", race.WS), ("BS", race.BS), ("S", race.S), ("T", race.T),
-        ("I", race.I), ("AG", race.AG), ("DEX", race.DEX), ("INT", race.INT),
-        ("WP", race.WP), ("FEL", race.FEL),
-    )
-    secondary_stats = (
-        ("FATE", race.FATE), ("RES", race.RESILIENCE),
-        ("EXTRA", race.EXTRA_POINTS), ("MOVE", race.MOVEMENT),
-    )
 
     def rows(stats):
         return "".join(
-            f'<div style="display:grid;grid-template-columns:1fr 1fr;color:{colors[index]}">'
+            f'<div style="display:grid;grid-template-columns:1fr 1fr;color:{colors[index % len(colors)]}">'
             f'<span style="text-align:right;padding:0.12rem 0.5rem 0.12rem 0;'
-            f'border-right:1px solid #566273">{label}</span>'
+            f'border-right:1px solid #566273">{escape(label)}</span>'
             f'<strong style="text-align:left;padding:0.12rem 0 0.12rem 0.5rem">{value}</strong></div>'
             for index, (label, value) in enumerate(stats)
         )
@@ -60,19 +51,19 @@ def race_card(race, selected):
         f'<div style="background:#19212d;border:1px solid {border};border-radius:0.8rem;'
         'padding:1.1rem 1rem;min-height:36rem;display:flex;flex-direction:column;'
         'color:#f1f5f9;font-size:1.05rem;line-height:1.4;overflow-wrap:anywhere">'
-        f'<div style="font-size:1.25rem;font-weight:700;margin-bottom:0.7rem">{escape(race.NAME)}</div>'
-        f'{rows(primary_stats)}'
+        f'<div style="font-size:1.25rem;font-weight:700;margin-bottom:0.7rem">{escape(race.name)}</div>'
+        f'{rows(race.characteristics.items())}'
         '<div style="border-top:1px solid #394454;margin:0.55rem 0"></div>'
-        f'{rows(secondary_stats)}'
+        f'{rows(race.attributes.items())}'
         '<div style="border-top:1px solid #394454;margin:0.7rem 0"></div>'
-        f'<div style="text-align:center"><strong>Size:</strong> {rich_html(race.SIZE)}</div>'
+        f'<div style="text-align:center"><strong>Size:</strong> {rich_html(race.size)}</div>'
         f'<div style="margin-top:0.45rem;text-align:center">'
-        f'<strong>Wounds:</strong><br>{rich_html(race.WOUNDS)}</div>'
+        f'<strong>Wounds:</strong><br>{rich_html(race.wounds)}</div>'
         '</div>'
     )
 
 
-def stats_card(block, index, selected):
+def stats_card(block, index, selected, rules):
     border = "#fb7185" if selected else "#394454"
 
     def value_color(value):
@@ -83,16 +74,21 @@ def stats_card(block, index, selected):
         f'<div style="padding:0.18rem 0;color:{value_color(value)}">{value}</div>'
         for value in block
     )
-    value = compute_value_of_stats(block)
+    totals = ""
+    if rules.show_stat_values:
+        value = compute_value_of_stats(block, rules)
+        totals = (
+            '<div style="border-top:1px solid #394454;padding-top:0.35rem">'
+            f'<div>SUM: <strong>{sum(block)}</strong></div>'
+            f'<div>VALUE: <strong>{value}</strong></div></div>'
+        )
     return (
         f'<div style="background:#19212d;border:1px solid {border};border-radius:0.8rem;'
         'padding:1.1rem 1rem;'
         'text-align:center;color:#f1f5f9;font-size:1.05rem;line-height:1.4">'
         f'<div style="font-size:1.25rem;font-weight:700;margin-bottom:0.7rem">Set {index + 1}</div>'
         f'<div style="font-size:1.15rem">{values}</div>'
-        '<div style="border-top:1px solid #394454;padding-top:0.35rem">'
-        f'<div>SUM: <strong>{sum(block)}</strong></div>'
-        f'<div>VALUE: <strong>{value}</strong></div></div></div>'
+        f'{totals}</div>'
     )
 
 
@@ -108,14 +104,17 @@ def talent_card(talent):
 
 
 def summary_stats_card(character):
+    preset = character["preset"]
     if character["stats"] is not None:
-        return stats_card(character["stats"], character["stats_candidate"], False)
+        return stats_card(character["stats"], character["stats_candidate"], False, preset.stats)
+    point_buy = preset.point_buy
     return (
         '<div style="background:#19212d;border:1px solid #394454;border-radius:0.8rem;'
         'padding:1.1rem 1rem;color:#f1f5f9;text-align:center">'
         '<div style="font-size:1.25rem;font-weight:700">Point-buy</div>'
-        f'<div style="font-size:1.15rem;margin-top:0.7rem">{POINT_BUY} points</div>'
-        '<div style="color:#cbd5e1;margin-top:0.4rem">4–18 per stat</div></div>'
+        f'<div style="font-size:1.15rem;margin-top:0.7rem">{point_buy.points} points</div>'
+        f'<div style="color:#cbd5e1;margin-top:0.4rem">'
+        f'{point_buy.min_per_stat}–{point_buy.max_per_stat} per stat</div></div>'
     )
 
 

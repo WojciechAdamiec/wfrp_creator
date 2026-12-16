@@ -1,0 +1,415 @@
+{
+  "name": "Wladi - Rynny i Deszcze",
+  "races": [
+    {
+      "name": "Human",
+      "weight": 88,
+      "characteristics": {
+        "WS": 20,
+        "BS": 20,
+        "S": 20,
+        "T": 20,
+        "I": 20,
+        "AG": 20,
+        "DEX": 20,
+        "INT": 20,
+        "WP": 20,
+        "FEL": 20
+      },
+      "attributes": {
+        "FATE": 4,
+        "FORT": 3,
+        "MOVE": 4
+      },
+      "size": "[cyan]AVERAGE[/cyan]",
+      "wounds": "[green]SB[/green]+(2x[red]TB[/red])+[deep_sky_blue1]WPB[/deep_sky_blue1]"
+    },
+    {
+      "name": "Dwarf",
+      "weight": 4,
+      "characteristics": {
+        "WS": 30,
+        "BS": 20,
+        "S": 20,
+        "T": 30,
+        "I": 20,
+        "AG": 10,
+        "DEX": 30,
+        "INT": 20,
+        "WP": 40,
+        "FEL": 10
+      },
+      "attributes": {
+        "FATE": 2,
+        "FORT": 2,
+        "MOVE": 3
+      },
+      "size": "[cyan]AVERAGE[/cyan]",
+      "wounds": "[green]SB[/green]+(2x[red]TB[/red])+[deep_sky_blue1]WPB[/deep_sky_blue1]"
+    },
+    {
+      "name": "Halfling",
+      "weight": 4,
+      "characteristics": {
+        "WS": 10,
+        "BS": 30,
+        "S": 10,
+        "T": 10,
+        "I": 40,
+        "AG": 20,
+        "DEX": 30,
+        "INT": 20,
+        "WP": 30,
+        "FEL": 30
+      },
+      "attributes": {
+        "FATE": 2,
+        "FORT": 3,
+        "MOVE": 3
+      },
+      "size": "[cyan]AVERAGE[/cyan]",
+      "wounds": "[green]SB[/green]+(2x[red]TB[/red])+[deep_sky_blue1]WPB[/deep_sky_blue1]"
+    },
+    {
+      "name": "Elf",
+      "weight": 2,
+      "characteristics": {
+        "WS": 30,
+        "BS": 30,
+        "S": 20,
+        "T": 20,
+        "I": 40,
+        "AG": 30,
+        "DEX": 30,
+        "INT": 30,
+        "WP": 30,
+        "FEL": 20
+      },
+      "attributes": {
+        "FATE": 1,
+        "FORT": 2,
+        "MOVE": 5
+      },
+      "size": "[cyan]AVERAGE[/cyan]",
+      "wounds": "[green]SB[/green]+(2x[red]TB[/red])+[deep_sky_blue1]WPB[/deep_sky_blue1]"
+    },
+    {
+      "name": "Gnome",
+      "weight": 1,
+      "characteristics": {
+        "WS": 20,
+        "BS": 10,
+        "S": 10,
+        "T": 15,
+        "I": 30,
+        "AG": 30,
+        "DEX": 30,
+        "INT": 30,
+        "WP": 40,
+        "FEL": 15
+      },
+      "attributes": {
+        "FATE": 3,
+        "FORT": 2,
+        "MOVE": 3
+      },
+      "size": "[cyan]AVERAGE[/cyan]",
+      "wounds": "[green]SB[/green]+(2x[red]TB[/red])+[deep_sky_blue1]WPB[/deep_sky_blue1]"
+    },
+    {
+      "name": "Ogre",
+      "weight": 1,
+      "characteristics": {
+        "WS": 20,
+        "BS": 10,
+        "S": 35,
+        "T": 35,
+        "I": 0,
+        "AG": 15,
+        "DEX": 10,
+        "INT": 10,
+        "WP": 20,
+        "FEL": 10
+      },
+      "attributes": {
+        "FATE": 1,
+        "FORT": 1,
+        "MOVE": 6
+      },
+      "size": "[green]LARGE[/green]",
+      "wounds": "2x([green]SB[/green]+(2x[red]TB[/red])+[deep_sky_blue1]WPB[/deep_sky_blue1])"
+    }
+  ],
+  "point_buy": {
+    "points": 105,
+    "min_per_stat": 4,
+    "max_per_stat": 18
+  },
+  "stats": {
+    "number_of_stats": 10,
+    "number_of_stats_set": 3,
+    "min_value_of_stats_set": 105,
+    "min_value_of_stats_set_without_high_rolls": 108,
+    "max_value_of_stats_set": 130,
+    "additional_cost_for_stats": {
+      "20": 22,
+      "19": 20
+    },
+    "guaranteed_high_rolls": [
+      18,
+      19,
+      20
+    ],
+    "show_stat_values": true
+  },
+  "talents": [
+    {
+      "name": "Warrior Born",
+      "description": "+5 Weapon Skill"
+    },
+    {
+      "name": "Marksman",
+      "description": "+5 Ballistic Skill"
+    },
+    {
+      "name": "Very Strong",
+      "description": "+5 Strength"
+    },
+    {
+      "name": "Very Resilient",
+      "description": "+5 Toughness"
+    },
+    {
+      "name": "Sharp",
+      "description": "+5 Initiative"
+    },
+    {
+      "name": "Lightning Reflexes",
+      "description": "+5 Agility"
+    },
+    {
+      "name": "Nimble Fingered",
+      "description": "+5 Dexterity"
+    },
+    {
+      "name": "Savvy",
+      "description": "+5 Intelligence"
+    },
+    {
+      "name": "Coolheaded",
+      "description": "+5 Willpower"
+    },
+    {
+      "name": "Suave",
+      "description": "+5 Fellowship"
+    },
+    {
+      "name": "Flee!",
+      "description": "+1 Movement when Fleeing"
+    },
+    {
+      "name": "Hardy",
+      "description": "Additional Wounds"
+    },
+    {
+      "name": "Luck",
+      "description": "+1 Fortune Point"
+    },
+    {
+      "name": "Pure Soul",
+      "description": "More resistant to mutations"
+    },
+    {
+      "name": "Resistance (Corruption)",
+      "description": "Auto-pass on first Resist(Corruption) test"
+    },
+    {
+      "name": "Resistance (Disease)",
+      "description": "Auto-pass on first Resist(Disease) test"
+    },
+    {
+      "name": "Resistance (Poison)",
+      "description": "Auto-pass on first Resist(Poison) test"
+    },
+    {
+      "name": "Resistance (Every Weather)",
+      "description": "Auto-pass on first Resist(Every Weather) test"
+    },
+    {
+      "name": "Read/Write",
+      "description": ""
+    },
+    {
+      "name": "Noble Blood",
+      "description": "Higher Status if dressed"
+    },
+    {
+      "name": "Attractive",
+      "description": "Better charming"
+    },
+    {
+      "name": "Mimic",
+      "description": "You can replicate accent"
+    },
+    {
+      "name": "Animal Affinity",
+      "description": "Animals feel calm around you"
+    },
+    {
+      "name": "Artistic",
+      "description": "You can make precise sketches"
+    },
+    {
+      "name": "Craftsman",
+      "description": "Enhanced Trade(Any)"
+    },
+    {
+      "name": "Perfect Pitch",
+      "description": "Enhanced Entertain(Sing) and Tonal Languages"
+    },
+    {
+      "name": "Acute Sense",
+      "description": "Enhanced chosen sense"
+    },
+    {
+      "name": "Ambidextrous",
+      "description": ""
+    },
+    {
+      "name": "Night Vision",
+      "description": ""
+    },
+    {
+      "name": "Sixth Sense",
+      "description": "Sense danger"
+    },
+    {
+      "name": "Sturdy",
+      "description": "You can carry more encumbrance"
+    }
+  ],
+  "star_signs": {
+    "enabled": true,
+    "options": [
+      {
+        "name": "Wymund the Anchorite",
+        "effect": "[green]+2 Fellowship[/green], [green]+2 Initiative[/green], [red]-3 Intelligence[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Big Cross",
+        "effect": "[green]+2 Strength[/green], [green]+2 Willpower[/green], [red]-3 Initiative[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Limner’s Line",
+        "effect": "[green]+2 Ballistic Skill[/green], [green]+2 Agility[/green], [red]-3 Weapon Skill[/red]",
+        "weight": 1
+      },
+      {
+        "name": "Gnuthus the Ox",
+        "effect": "[green]+2 Toughness[/green], [green]+2 Willpower[/green], [red]-3 Intelligence[/red]",
+        "weight": 1
+      },
+      {
+        "name": "Dragomas the Drake",
+        "effect": "[green]+2 Willpower[/green], [green]+2 Fellowship[/green], [red]-3 Dexterity[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Gloaming",
+        "effect": "[green]+2 Intelligence[/green], [green]+2 Initiative[/green], [red]-3 Willpower[/red]",
+        "weight": 1
+      },
+      {
+        "name": "Grungni’s Baldric",
+        "effect": "[green]+2 Weapon Skill[/green], [green]+2 Willpower[/green], [red]-3 Fellowship[/red]",
+        "weight": 1
+      },
+      {
+        "name": "Mammit the Wise",
+        "effect": "[green]+2 Initiative[/green], [green]+2 Intelligence[/green], [red]-3 Fellowship[/red]",
+        "weight": 1
+      },
+      {
+        "name": "Mammit the Fool",
+        "effect": "Gain one level of the [cyan]Luck[/cyan] Talent, [red]-3 Willpower[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Two Bullocks",
+        "effect": "Gain one level of the [cyan]Craftsman[/cyan] Talent, [red]-3 Intelligence[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Dancer",
+        "effect": "Gain one level of the [cyan]Impassioned Zeal[/cyan] Talent, [red]-3 Initiative[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Drummer",
+        "effect": "Gain one level of the [cyan]Carouser[/cyan] Talent, [red]-3 Willpower[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Piper",
+        "effect": "[green]+2 Fellowship[/green], [green]+2 Dexterity[/green], [red]-3 Weapon Skill[/red]",
+        "weight": 1
+      },
+      {
+        "name": "Vobist the Faint",
+        "effect": "Gain one level of the [cyan]Sixth Sense[/cyan] Talent, [red]-3 Initiative[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Broken Cart",
+        "effect": "Gain one level of the [cyan]Resistance (Disease)[/cyan] Talent, [red]-3 Willpower[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Greased Goat",
+        "effect": "Gain one level of the [cyan]Animal Affinity[/cyan] Talent, [red]-3 Toughness[/red]",
+        "weight": 1
+      },
+      {
+        "name": "Rhya’s Cauldron",
+        "effect": "Gain one level of the [cyan]Iron Will[/cyan] Talent, [red]-3 Agility[/red]",
+        "weight": 1
+      },
+      {
+        "name": "Cacklefak the Cockerel",
+        "effect": "Gain one level of the [cyan]Dealmaker[/cyan] Talent, [red]-3 Fellowship[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Bonesaw",
+        "effect": "[green]+2 Intelligence[/green], [green]+2 Fellowship[/green], [red]-3 Weapon Skill[/red]",
+        "weight": 1
+      },
+      {
+        "name": "The Witchling Star",
+        "effect": "Roll a d10:\n1-3: Gain the [cyan]Sixth Sense[/cyan] Talent\n4-6: Gain the [cyan]Second Sight[/cyan] Talent, [red]-3 Strength[/red]\n7-9: Gain the [cyan]Petty Magic[/cyan] Talent, [red]-3 Strength[/red]\n10: Gain the [cyan]Witch![/cyan] Talent, [red]-5 Strength[/red]",
+        "weight": 1,
+        "weighted_effects": [
+          {
+            "effect": "Gain the [cyan]Sixth Sense[/cyan] Talent",
+            "weight": 3
+          },
+          {
+            "effect": "Gain the [cyan]Second Sight[/cyan] Talent, [red]-3 Strength[/red]",
+            "weight": 3
+          },
+          {
+            "effect": "Gain the [cyan]Petty Magic[/cyan] Talent, [red]-3 Strength[/red]",
+            "weight": 3
+          },
+          {
+            "effect": "Gain the [cyan]Witch![/cyan] Talent, [red]-5 Strength[/red]",
+            "weight": 1
+          }
+        ]
+      }
+    ]
+  },
+  "starting_exp": 300
+}

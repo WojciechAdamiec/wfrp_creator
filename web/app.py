@@ -6,15 +6,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import streamlit as st
 from web.components import (
-    plain, race_card, rich_html, stats_card, summary_sign_card, summary_stats_card,
-    talent_card,
+    race_card, rich_html, stats_card, summary_sign_card, summary_stats_card,
+    talent_card, talent_label,
 )
 from web.report import make_report
-from wfrp.data.races import RACES, RACES_DISTRIBUTION
-from wfrp.data.random_talents import RANDOM_TALENTS
-from wfrp.data.star_signs import STAR_SIGNS, STAR_SIGNS_DISTRIBUTION
+from wfrp.presets import PresetError, load_presets
 from wfrp.randomness import SEED_ALGORITHM, seeded_random
-from wfrp.stats import NUMBER_OF_STATS_SET, POINT_BUY, STARTING_EXP, get_set_of_stats
+from wfrp.stats import get_set_of_stats
 
 
 def select_race(race):
@@ -26,7 +24,7 @@ def select_stats(choice):
 
 
 def roll_race():
-    select_race(RACES_DISTRIBUTION.random_value)
+    select_race(st.session_state.character["preset"].races.random_value)
 
 
 def select_star_sign(sign):
@@ -34,7 +32,10 @@ def select_star_sign(sign):
 
 
 def roll_star_sign():
-    select_star_sign(STAR_SIGNS_DISTRIBUTION.random_value)
+    signs = st.session_state.character["preset"].star_signs
+    if signs is None:
+        raise RuntimeError("The selected preset does not have any star signs.")
+    select_star_sign(signs.random_value)
 
 
 def reroll_talent(pair_index, option_index):
@@ -53,15 +54,16 @@ def reroll_talent(pair_index, option_index):
 
 def create_character():
     character = st.session_state.character
-    character["sign"] = character["sign_candidate"].new_roll(
-        seeded_random(character["seed"], "witchling")
+    character["sign"] = (
+        character["sign_candidate"].new_roll(seeded_random(character["seed"], "witchling"))
+        if character["preset"].star_signs_enabled else None
     )
     character["report_html"] = make_report(character)
     character["step"] = "result"
 
 
 def start_over():
-    for key in ("character", "seed_input", "stats_choice", "talent_count", "sign_choice"):
+    for key in ("character", "preset_input", "seed_input", "stats_choice", "talent_count", "sign_choice"):
         st.session_state.pop(key, None)
 
 
@@ -74,72 +76,96 @@ st.title("Warhammer Fantasy Roleplay Character Creator")
 
 if "character" not in st.session_state:
     st.session_state.character = {"step": "introduction"}
-elif "seed" not in st.session_state.character and st.session_state.character["step"] != "introduction":
+elif st.session_state.character["step"] != "introduction" and (
+    "seed" not in st.session_state.character or "preset" not in st.session_state.character
+):
     st.session_state.character = {"step": "introduction"}
-    st.warning("The app was updated. Please start a new character to use a seed.")
+    st.warning("The app was updated. Please start a new character to select a rules preset.")
 
 character = st.session_state.character
 
 if character["step"] == "introduction":
     st.subheader("Introduction")
+    try:
+        presets = load_presets()
+    except PresetError as exc:
+        st.error(f"Could not load rules presets: {exc}")
+        st.stop()
+    presets_by_name = {preset.name: preset for preset in presets}
     st.write("Enter the seed from your GM, or leave it blank to generate one.")
-    seed = st.text_input(
+    preset_column, seed_column, _ = st.columns([1, 1, 4])
+    preset_name = preset_column.selectbox("Rules preset", list(presets_by_name), key="preset_input")
+    seed = seed_column.text_input(
         "Seed (optional)",
         key="seed_input",
         max_chars=128,
         help="Seeds are case-sensitive. Leading and trailing spaces are ignored.",
     )
     if st.button("Start character creation", type="primary"):
-        character.update(seed=seed.strip() or token_urlsafe(16), step="race")
+        character.update(
+            seed=seed.strip() or token_urlsafe(16),
+            preset=presets_by_name[preset_name],
+            step="race",
+        )
         st.rerun()
 
 else:
-    st.text(f"Seed: {character['seed']}  |  Algorithm: {SEED_ALGORITHM}")
+    preset = character["preset"]
+    st.text(f"Rules preset: {preset.name}  |  Seed: {character['seed']}  |  Algorithm: {SEED_ALGORITHM}")
 
 if character["step"] == "race":
     st.subheader("Race Selection")
     st.write("Choose a race or roll a random one. Either way there is no additional experience.")
-    widths = [1] * len(RACES) + [0.8]
+    races = preset.races.values
+    widths = [1] * len(races) + [0.8]
     columns = st.columns(widths, gap="small")
-    for column, race in zip(columns, RACES):
+    for column, race in zip(columns, races):
         column.html(race_card(race, character.get("race_candidate") is race))
 
     buttons = st.columns(widths, gap="small")
-    for column, race in zip(buttons, RACES):
+    for index, (column, race) in enumerate(zip(buttons, races)):
         column.button(
-            race.NAME,
+            race.name,
+            key=f"race-{index}",
             on_click=select_race,
             args=(race,),
             use_container_width=True,
             type="primary" if character.get("race_candidate") is race else "secondary",
         )
-    buttons[-1].button("Random", on_click=roll_race, use_container_width=True)
+    buttons[-1].button(
+        "Random", key="random-race", on_click=roll_race, use_container_width=True
+    )
     race = character.get("race_candidate")
     if race is not None:
-        st.write(f"Selected race: {race.NAME}")
+        st.write(f"Selected race: {race.name}")
         if st.button("Confirm race", type="primary"):
             rng = seeded_random(character["seed"], "stats")
-            character.update(
-                step="stats",
-                race=race,
-                stats_blocks=[
-                    sorted(get_set_of_stats(rng), reverse=True)
-                    for _ in range(NUMBER_OF_STATS_SET)
-                ],
-            )
-            st.rerun()
+            try:
+                blocks = [
+                    sorted(get_set_of_stats(preset.stats, rng), reverse=True)
+                    for _ in range(preset.stats.number_of_stats_set)
+                ]
+            except RuntimeError as exc:
+                st.error(str(exc))
+            else:
+                character.update(step="stats", race=race, stats_blocks=blocks)
+                st.rerun()
 
 elif character["step"] == "stats":
     st.subheader("Stats Selection")
-    st.write(f"Selected race: {character['race'].NAME}")
+    st.write(f"Selected race: {character['race'].name}")
     st.write("Choose a rolled set or point-buy. The rolled values can be assigned to any stats.")
-    columns = st.columns([1, 0.12] + [0.65] * NUMBER_OF_STATS_SET + [3.73], gap="small")
+    columns = st.columns(
+        [1, 0.12] + [0.65] * preset.stats.number_of_stats_set
+        + [max(0.65, 5.68 - 0.65 * preset.stats.number_of_stats_set)],
+        gap="small",
+    )
     columns[0].html(race_card(character["race"], False))
     columns[1].html(
         '<div style="border-left:1px solid #566273;height:36rem;margin:auto;width:1px"></div>'
     )
     for index, (column, block) in enumerate(zip(columns[2:-1], character["stats_blocks"])):
-        column.html(stats_card(block, index, character.get("stats_candidate") == index))
+        column.html(stats_card(block, index, character.get("stats_candidate") == index, preset.stats))
         column.button(
             f"Set {index + 1}",
             on_click=select_stats,
@@ -148,7 +174,8 @@ elif character["step"] == "stats":
             type="primary" if character.get("stats_candidate") == index else "secondary",
         )
     st.button(
-        f"Point-buy: {POINT_BUY} points (4-18 per stat)",
+        f"Point-buy: {preset.point_buy.points} points "
+        f"({preset.point_buy.min_per_stat}-{preset.point_buy.max_per_stat} per stat)",
         on_click=select_stats,
         args=("point_buy",),
         type="primary" if character.get("stats_candidate") == "point_buy" else "secondary",
@@ -168,14 +195,15 @@ elif character["step"] == "talents":
     st.write("Generate two choices for each random talent. Reroll any talents you already have.")
     if "talents" not in character:
         count_column, _ = st.columns([1, 5])
+        max_count = min(5, len(preset.talents) // 2)
         count = count_column.selectbox(
             "Number of random talents",
-            range(6),
-            index=3,
+            range(max_count + 1),
+            index=min(3, max_count),
             key="talent_count",
         )
         if st.button("Generate talents", type="primary"):
-            deck = list(RANDOM_TALENTS)
+            deck = list(preset.talents)
             seeded_random(character["seed"], "talents").shuffle(deck)
             chosen = deck[:count * 2]
             character.update(
@@ -206,16 +234,23 @@ elif character["step"] == "talents":
 
         proceed_column, discarded_column = st.columns([1, 5], gap="small")
         if proceed_column.button("Confirm talents", type="primary"):
-            character["step"] = "sign"
+            if preset.star_signs_enabled:
+                character["step"] = "sign"
+            else:
+                create_character()
             st.rerun()
         discarded_column.markdown("**Discarded talents**")
         if character["discarded_talents"]:
             for talent in character["discarded_talents"]:
-                discarded_column.write(plain(talent.full_name))
+                discarded_column.write(talent_label(talent))
         else:
             discarded_column.write("None")
 
 elif character["step"] == "sign":
+    signs = preset.star_signs
+    if signs is None:
+        st.error("The selected preset does not have any star signs.")
+        st.stop()
     st.subheader("Star Sign Selection")
     st.write("Choose a star sign or roll a random one. Either way there is no additional experience.")
     st.button("Roll random star sign", on_click=roll_star_sign)
@@ -229,7 +264,7 @@ elif character["step"] == "sign":
             on_click=create_character,
         )
 
-    for index, sign in enumerate(STAR_SIGNS):
+    for index, sign in enumerate(signs.values):
         name_column, effect_column = st.columns([1.5, 6], gap="small")
         selected = selected_sign is sign
         name_column.button(
@@ -264,9 +299,10 @@ elif character["step"] == "result":
     race_column.html(race_card(character["race"], False))
     stats_column.subheader("Stats")
     stats_column.html(summary_stats_card(character))
-    sign_column.subheader("Star Sign")
-    sign_column.html(summary_sign_card(character["sign"]))
-    sign_column.metric("Starting Experience", f"{STARTING_EXP} XP")
+    if character["sign"] is not None:
+        sign_column.subheader("Star Sign")
+        sign_column.html(summary_sign_card(character["sign"]))
+    sign_column.metric("Starting Experience", f"{preset.starting_exp} XP")
 
     with talents_column:
         st.subheader("Random Talents")
@@ -282,8 +318,8 @@ elif character["step"] == "result":
             for entry in character["reroll_history"]:
                 st.write(
                     f"Talent {entry['pair']}, option {entry['option']}: "
-                    f"{plain(entry['discarded'].full_name)} → "
-                    f"{plain(entry['replacement'].full_name)}"
+                    f"{talent_label(entry['discarded'])} → "
+                    f"{talent_label(entry['replacement'])}"
                 )
         else:
             st.write("None")
