@@ -26,3 +26,8 @@ The existing terminal app can still be run with `python creator.py`.
 
 Characters are kept in per-user session state on the server. Download the HTML
 result before closing the session; the app does not persist characters.
+
+The talents screen generates two options per requested talent. Rerolls never
+repeat a talent already rolled in the same character session, and discarded
+talents are listed in the summary and downloaded HTML. This history resets
+with the session and is not tamper-proof.
