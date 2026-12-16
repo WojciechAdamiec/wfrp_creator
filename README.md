@@ -11,7 +11,12 @@ python -m pip install -r web\requirements.txt
 python -m streamlit run web\app.py
 ```
 
-The existing terminal app can still be run with `python creator.py`.
+## Project structure
+
+- `web/app.py` contains the Streamlit interface and session flow.
+- `web/components.py` and `web/report.py` render the interface and HTML summary.
+- `wfrp/data/` contains the races, star signs, and random talents.
+- `wfrp/models/` and `wfrp/stats.py` contain the character models and roll rules.
 
 ### Deploy to Streamlit Community Cloud
 

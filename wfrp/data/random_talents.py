@@ -1,4 +1,4 @@
-from talent import Talent
+from wfrp.models.talent import Talent
 
 
 RANDOM_TALENTS = [

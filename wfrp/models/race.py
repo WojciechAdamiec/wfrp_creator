@@ -1,6 +1,4 @@
 from enum import Enum
-from rich.table import Table
-from visuals import get_color_cycle
 
 
 NUMBER_OF_RACE_STATS = 10
@@ -68,7 +66,7 @@ class Race:
         return self._name
     
     @property
-    def SIZE(self) -> Size:
+    def SIZE(self) -> str:
         return self._size.value
     
     @property
@@ -128,37 +126,5 @@ class Race:
         return self._movement
     
     @property
-    def WOUNDS(self) -> Wounds:
+    def WOUNDS(self) -> str:
         return self._wounds.value
-
-    def get_table_with_race(self, num=None):
-        colors = get_color_cycle()
-
-        num_text = ""
-        if num:
-            num_text = f"([bold][cyan]{num}[/cyan][/bold]): "
-
-        table = Table(title=f"{num_text}{self.NAME}", caption=f"SIZE: {self.SIZE}\n\nWOUNDS:\n{self.WOUNDS}")
-
-        table.add_column(f"STAT", justify="left")
-        table.add_column(f"VALUE", justify="center")
-
-        table.add_row(f"WS", f"{self.WS}", style=next(colors))
-        table.add_row(f"BS", f"{self.BS}", style=next(colors))
-        table.add_row(f"S", f"{self.S}", style=next(colors))
-        table.add_row(f"T", f"{self.T}", style=next(colors))
-        table.add_row(f"I", f"{self.I}", style=next(colors))
-        table.add_row(f"AG", f"{self.AG}", style=next(colors))
-        table.add_row(f"DEX", f"{self.DEX}", style=next(colors))
-        table.add_row(f"INT", f"{self.INT}", style=next(colors))
-        table.add_row(f"WP", f"{self.WP}", style=next(colors))
-        table.add_row(f"FEL", f"{self.FEL}", style=next(colors))
-        table.add_row(f"", f"")
-
-        colors = get_color_cycle()
-        table.add_row(f"FATE", f"{self.FATE}", style=next(colors))
-        table.add_row(f"RES", f"{self.RESILIENCE}", style=next(colors))
-        table.add_row(f"EXTRA", f"{self.EXTRA_POINTS}", style=next(colors))
-        table.add_row(f"MOVE", f"{self.MOVEMENT}", style=next(colors))
-        
-        return table

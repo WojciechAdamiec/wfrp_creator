@@ -1,5 +1,4 @@
-from weighted_set import WeightedSet
-from rich.table import Table
+from wfrp.weighted_set import WeightedSet
 
 
 class StarSign:
@@ -37,9 +36,3 @@ class StarSign:
 
     def new_roll(self):
         return StarSign(self.NAME, self.EFFECT, self._weighted_effect)
-    
-    def get_table_with_star_sign(self):
-        table = Table(title=f"Star Sign")
-        table.add_column(f"{self.NAME}", justify="center")
-        table.add_row(f"{self.SELECTED_EFFECT}")
-        return table

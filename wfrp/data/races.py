@@ -1,5 +1,5 @@
-from race import Race, Size, Wounds
-from weighted_set import WeightedSet, SetValue
+from wfrp.models.race import Race, Size, Wounds
+from wfrp.weighted_set import WeightedSet, SetValue
 
 
 HUMAN = Race(

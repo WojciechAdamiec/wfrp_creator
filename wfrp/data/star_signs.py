@@ -1,5 +1,5 @@
-from star_sign import StarSign
-from weighted_set import WeightedSet, SetValue
+from wfrp.models.star_sign import StarSign
+from wfrp.weighted_set import WeightedSet, SetValue
 
 
 WYMUND = StarSign(
