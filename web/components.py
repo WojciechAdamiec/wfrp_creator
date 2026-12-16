@@ -31,18 +31,34 @@ def rich_html(text):
     return "".join(parts)
 
 
-def race_card(race, selected):
+def race_card(race, selected, color_values=False):
     colors = (
         "#67e8f9", "#e879f9", "#86efac", "#fb7185", "#fde047",
         "#93c5fd", "#c4b5fd", "#fbbf24", "#38bdf8", "#d6cb7e",
     )
+    baselines = {
+        "MOVE": 4,
+        "EXTRA": 2,
+        "RES": 1,
+        "FATE": 1 if any(label.upper() == "EXTRA" for label in race.attributes) else 3,
+        "FORT": 2,
+    }
 
-    def rows(stats):
+    def value_style(label, value, primary):
+        baseline = 20 if primary else baselines.get(label.upper())
+        if not color_values or baseline is None:
+            return ""
+        hue = min(max(value / baseline, 0), 2) / 6
+        red, green, blue = hsv_to_rgb(hue, 1, 1)
+        return f";color:#{round(red * 255):02x}{round(green * 255):02x}{round(blue * 255):02x}"
+
+    def rows(stats, primary):
         return "".join(
             f'<div style="display:grid;grid-template-columns:1fr 1fr;color:{colors[index % len(colors)]}">'
             f'<span style="text-align:right;padding:0.12rem 0.5rem 0.12rem 0;'
             f'border-right:1px solid #566273">{escape(label)}</span>'
-            f'<strong style="text-align:left;padding:0.12rem 0 0.12rem 0.5rem">{value}</strong></div>'
+            f'<strong style="text-align:left;padding:0.12rem 0 0.12rem 0.5rem'
+            f'{value_style(label, value, primary)}">{value}</strong></div>'
             for index, (label, value) in enumerate(stats)
         )
 
@@ -52,9 +68,9 @@ def race_card(race, selected):
         'padding:1.1rem 1rem;min-height:36rem;display:flex;flex-direction:column;'
         'color:#f1f5f9;font-size:1.05rem;line-height:1.4;overflow-wrap:anywhere">'
         f'<div style="font-size:1.25rem;font-weight:700;margin-bottom:0.7rem">{escape(race.name)}</div>'
-        f'{rows(race.characteristics.items())}'
+        f'{rows(race.characteristics.items(), True)}'
         '<div style="border-top:1px solid #394454;margin:0.55rem 0"></div>'
-        f'{rows(race.attributes.items())}'
+        f'{rows(race.attributes.items(), False)}'
         '<div style="border-top:1px solid #394454;margin:0.7rem 0"></div>'
         f'<div style="text-align:center"><strong>Size:</strong> {rich_html(race.size)}</div>'
         f'<div style="margin-top:0.45rem;text-align:center">'

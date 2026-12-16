@@ -120,7 +120,7 @@ if character["step"] == "race":
     widths = [1] * len(races) + [0.8]
     columns = st.columns(widths, gap="small")
     for column, race in zip(columns, races):
-        column.html(race_card(race, character.get("race_candidate") is race))
+        column.html(race_card(race, character.get("race_candidate") is race, color_values=True))
 
     buttons = st.columns(widths, gap="small")
     for index, (column, race) in enumerate(zip(buttons, races)):
@@ -296,7 +296,7 @@ elif character["step"] == "result":
         [1, 0.65, 1.8, 3.35], gap="small"
     )
     race_column.subheader("Race")
-    race_column.html(race_card(character["race"], False))
+    race_column.html(race_card(character["race"], False, color_values=True))
     stats_column.subheader("Stats")
     stats_column.html(summary_stats_card(character))
     if character["sign"] is not None:

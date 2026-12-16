@@ -41,7 +41,7 @@ main {{ max-width: 1920px; margin: auto; }}
 <p>Preset: {escape(preset.name)}<br>Preset SHA-256: {preset.fingerprint}<br>
 Seed: {escape(character["seed"])}<br>Algorithm: {SEED_ALGORITHM}</p>
 <div class="overview">
-<section><h2>Race</h2>{race_card(character["race"], False)}</section>
+<section><h2>Race</h2>{race_card(character["race"], False, color_values=True)}</section>
 <section><h2>Stats</h2>{summary_stats_card(character)}</section>
 <section>{sign}<h2>Starting Experience</h2><p>{preset.starting_exp} XP</p></section>
 </div>
