@@ -1,6 +1,7 @@
 from html import escape
 
 from web.components import plain, race_card, summary_sign_card, summary_stats_card, talent_card
+from wfrp.randomness import SEED_ALGORITHM
 from wfrp.stats import STARTING_EXP
 
 
@@ -11,8 +12,10 @@ def make_report(character):
         for index, (first, second) in enumerate(character["talents"], 1)
     ) or "<p>No random talents requested.</p>"
     discarded = "".join(
-        f"<li>{escape(plain(talent.full_name))}</li>"
-        for talent in character["discarded_talents"]
+        f"<li>Talent {entry['pair']}, option {entry['option']}: "
+        f"{escape(plain(entry['discarded'].full_name))} → "
+        f"{escape(plain(entry['replacement'].full_name))}</li>"
+        for entry in character["reroll_history"]
     )
     discarded = f"<ul>{discarded}</ul>" if discarded else "<p>None</p>"
     return f"""<!DOCTYPE html>
@@ -31,6 +34,7 @@ main {{ max-width: 1920px; margin: auto; }}
 </head>
 <body><main>
 <h1>Character Summary</h1>
+<p>Seed: {escape(character["seed"])}<br>Algorithm: {SEED_ALGORITHM}</p>
 <div class="overview">
 <section><h2>Race</h2>{race_card(character["race"], False)}</section>
 <section><h2>Stats</h2>{summary_stats_card(character)}</section>

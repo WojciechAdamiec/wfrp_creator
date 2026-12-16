@@ -1,4 +1,4 @@
-from random import randint
+from random import Random, randint
 
 
 NUMBER_OF_STATS = 10
@@ -32,8 +32,9 @@ def is_stat_set_valid(result):
     return MIN_VALUE_OF_STATS_SET <= compute_value_of_stats(result) <= MAX_VALUE_OF_STATS_SET
 
 
-def get_set_of_stats():
+def get_set_of_stats(rng: Random | None = None):
+    roll = rng.randint if rng is not None else randint
     result = []
     while not is_stat_set_valid(result):
-        result = [randint(1, 10) + randint(1, 10) for _ in range(NUMBER_OF_STATS)]
+        result = [roll(1, 10) + roll(1, 10) for _ in range(NUMBER_OF_STATS)]
     return result

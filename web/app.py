@@ -1,6 +1,6 @@
 import sys
 from pathlib import Path
-from random import sample
+from secrets import token_urlsafe
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -13,6 +13,7 @@ from web.report import make_report
 from wfrp.data.races import RACES, RACES_DISTRIBUTION
 from wfrp.data.random_talents import RANDOM_TALENTS
 from wfrp.data.star_signs import STAR_SIGNS, STAR_SIGNS_DISTRIBUTION
+from wfrp.randomness import SEED_ALGORITHM, seeded_random
 from wfrp.stats import NUMBER_OF_STATS_SET, POINT_BUY, STARTING_EXP, get_set_of_stats
 
 
@@ -38,21 +39,29 @@ def roll_star_sign():
 
 def reroll_talent(pair_index, option_index):
     character = st.session_state.character
-    replacement = sample(character["remaining_talents"], 1)[0]
-    character["remaining_talents"].remove(replacement)
-    character["discarded_talents"].append(character["talents"][pair_index][option_index])
+    replacement = character["remaining_talents"].pop(0)
+    discarded = character["talents"][pair_index][option_index]
+    character["discarded_talents"].append(discarded)
+    character["reroll_history"].append({
+        "pair": pair_index + 1,
+        "option": "AB"[option_index],
+        "discarded": discarded,
+        "replacement": replacement,
+    })
     character["talents"][pair_index][option_index] = replacement
 
 
 def create_character():
     character = st.session_state.character
-    character["sign"] = character["sign_candidate"].new_roll()
+    character["sign"] = character["sign_candidate"].new_roll(
+        seeded_random(character["seed"], "witchling")
+    )
     character["report_html"] = make_report(character)
     character["step"] = "result"
 
 
 def start_over():
-    for key in ("character", "stats_choice", "talent_count", "sign_choice"):
+    for key in ("character", "seed_input", "stats_choice", "talent_count", "sign_choice"):
         st.session_state.pop(key, None)
 
 
@@ -64,9 +73,28 @@ st.html(
 st.title("Warhammer Fantasy Roleplay Character Creator")
 
 if "character" not in st.session_state:
-    st.session_state.character = {"step": "race"}
+    st.session_state.character = {"step": "introduction"}
+elif "seed" not in st.session_state.character and st.session_state.character["step"] != "introduction":
+    st.session_state.character = {"step": "introduction"}
+    st.warning("The app was updated. Please start a new character to use a seed.")
 
 character = st.session_state.character
+
+if character["step"] == "introduction":
+    st.subheader("Introduction")
+    st.write("Enter the seed from your GM, or leave it blank to generate one.")
+    seed = st.text_input(
+        "Seed (optional)",
+        key="seed_input",
+        max_chars=128,
+        help="Seeds are case-sensitive. Leading and trailing spaces are ignored.",
+    )
+    if st.button("Start character creation", type="primary"):
+        character.update(seed=seed.strip() or token_urlsafe(16), step="race")
+        st.rerun()
+
+else:
+    st.text(f"Seed: {character['seed']}  |  Algorithm: {SEED_ALGORITHM}")
 
 if character["step"] == "race":
     st.subheader("Race Selection")
@@ -90,11 +118,12 @@ if character["step"] == "race":
     if race is not None:
         st.write(f"Selected race: {race.NAME}")
         if st.button("Confirm race", type="primary"):
+            rng = seeded_random(character["seed"], "stats")
             character.update(
                 step="stats",
                 race=race,
                 stats_blocks=[
-                    sorted(get_set_of_stats(), reverse=True)
+                    sorted(get_set_of_stats(rng), reverse=True)
                     for _ in range(NUMBER_OF_STATS_SET)
                 ],
             )
@@ -146,11 +175,14 @@ elif character["step"] == "talents":
             key="talent_count",
         )
         if st.button("Generate talents", type="primary"):
-            chosen = sample(RANDOM_TALENTS, count * 2)
+            deck = list(RANDOM_TALENTS)
+            seeded_random(character["seed"], "talents").shuffle(deck)
+            chosen = deck[:count * 2]
             character.update(
                 talents=[list(pair) for pair in zip(chosen[::2], chosen[1::2])],
-                remaining_talents=[talent for talent in RANDOM_TALENTS if talent not in chosen],
+                remaining_talents=deck[count * 2:],
                 discarded_talents=[],
+                reroll_history=[],
             )
             st.rerun()
     else:
@@ -246,9 +278,13 @@ elif character["step"] == "result":
             for column, talent in zip(pair_columns, pair):
                 column.html(talent_card(talent))
         st.subheader("Discarded Talents")
-        if character["discarded_talents"]:
-            for talent in character["discarded_talents"]:
-                st.write(plain(talent.full_name))
+        if character["reroll_history"]:
+            for entry in character["reroll_history"]:
+                st.write(
+                    f"Talent {entry['pair']}, option {entry['option']}: "
+                    f"{plain(entry['discarded'].full_name)} → "
+                    f"{plain(entry['replacement'].full_name)}"
+                )
         else:
             st.write("None")
 

@@ -1,3 +1,4 @@
+from colorsys import hsv_to_rgb
 from html import escape
 
 from rich.console import Console
@@ -72,10 +73,14 @@ def race_card(race, selected):
 
 
 def stats_card(block, index, selected):
-    colors = ("#67e8f9", "#e879f9", "#86efac")
     border = "#fb7185" if selected else "#394454"
+
+    def value_color(value):
+        red, green, blue = hsv_to_rgb((value - 2) / 54, 1, 1)
+        return f"#{round(red * 255):02x}{round(green * 255):02x}{round(blue * 255):02x}"
+
     values = "".join(
-        f'<div style="padding:0.18rem 0">{value}</div>'
+        f'<div style="padding:0.18rem 0;color:{value_color(value)}">{value}</div>'
         for value in block
     )
     value = compute_value_of_stats(block)
@@ -84,7 +89,7 @@ def stats_card(block, index, selected):
         'padding:1.1rem 1rem;'
         'text-align:center;color:#f1f5f9;font-size:1.05rem;line-height:1.4">'
         f'<div style="font-size:1.25rem;font-weight:700;margin-bottom:0.7rem">Set {index + 1}</div>'
-        f'<div style="color:{colors[index]};font-size:1.15rem">{values}</div>'
+        f'<div style="font-size:1.15rem">{values}</div>'
         '<div style="border-top:1px solid #394454;padding-top:0.35rem">'
         f'<div>SUM: <strong>{sum(block)}</strong></div>'
         f'<div>VALUE: <strong>{value}</strong></div></div></div>'

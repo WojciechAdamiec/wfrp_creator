@@ -1,4 +1,4 @@
-from random import choices
+from random import Random, choices
 
 
 class SetValue:
@@ -20,7 +20,11 @@ class WeightedSet:
     
     @property
     def random_value(self):
-        return choices(
+        return self.draw()
+
+    def draw(self, rng: Random | None = None):
+        choose = rng.choices if rng is not None else choices
+        return choose(
             [value.value for value in self._set_values],
             [value.weight for value in self._set_values],
         )[0]
