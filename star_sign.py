@@ -34,6 +34,9 @@ class StarSign:
         current_full_name += f"[cyan]{self.NAME}[/cyan]"
         current_full_name += f" [green]({self.EFFECT})[/green]"
         return current_full_name
+
+    def new_roll(self):
+        return StarSign(self.NAME, self.EFFECT, self._weighted_effect)
     
     def get_table_with_star_sign(self):
         table = Table(title=f"Star Sign")
